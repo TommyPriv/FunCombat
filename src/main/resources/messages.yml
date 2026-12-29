@@ -1,0 +1,15 @@
+prefix: "<white>Fun</white><aqua>Combat</aqua> <dark_gray>»</dark_gray> "
+combat:
+  tagged: "<white>You are now in combat for <aqua>{time}s</aqua>.</white>"
+  expired: "<white>Your combat tag has expired.</white>"
+  status-active: "<white>You are in combat for <aqua>{time}s</aqua>.</white>"
+  status-safe: "<white>You are not in combat.</white>"
+commands:
+  blocked: "<red>You cannot use commands while in combat.</red>"
+ender-pearl:
+  cooldown: "<red>Wait {time}s before using another ender pearl.</red>"
+general:
+  no-permission: "<red>You do not have permission.</red>"
+  player-only: "<red>This command can only be used by a player.</red>"
+  reloaded: "<white>Configuration reloaded.</white>"
+  usage: "<white>Usage: /combat [reload]</white>"

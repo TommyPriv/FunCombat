@@ -1,0 +1,10 @@
+combat:
+  duration-seconds: 15
+ender-pearl:
+  cooldown-seconds: 5
+commands:
+  allowed-during-combat: []
+actionbar:
+  enabled: true
+  format: "<white>Combat: <aqua>{time}s</aqua></white>"
+debug: false
