@@ -21,7 +21,6 @@ import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -49,9 +48,7 @@ public final class FunCombat extends JavaPlugin implements Listener, CommandExec
             return;
         }
         saveDefaultConfig();
-        if (!getDataFolder().toPath().resolve("messages.yml").toFile().exists()) {
-            saveResource("messages.yml", false);
-        }
+        if (!getDataFolder().toPath().resolve("messages.yml").toFile().exists()) saveResource("messages.yml", false);
         loadAllowedCommands();
         getServer().getPluginManager().registerEvents(this, this);
         if (getCommand("combat") != null) {
@@ -98,8 +95,11 @@ public final class FunCombat extends JavaPlugin implements Listener, CommandExec
     }
 
     private String normalizeCommand(String input) {
-        String value = input == null ? "" : input.trim().toLowerCase(Locale.ROOT);
-        while (value.startsWith("/")) value = value.substring(1).trim();
+        String value = input == null ? "" : input.strip().toLowerCase(Locale.ROOT);
+        if (value.startsWith("/")) {
+            value = value.substring(1);
+            if (value.isEmpty() || Character.isWhitespace(value.charAt(0))) return "";
+        }
         int separator = 0;
         while (separator < value.length() && !Character.isWhitespace(value.charAt(separator))) separator++;
         return value.substring(0, separator);
@@ -120,9 +120,7 @@ public final class FunCombat extends JavaPlugin implements Listener, CommandExec
         int duration = Math.max(1, getConfig().getInt("combat.duration-seconds", 15));
         combatExpiry.put(player.getUniqueId(), System.currentTimeMillis() + duration * 1000L);
         player.sendMessage(message("combat.tagged", Map.of("time", Integer.toString(duration))));
-        if (getConfig().getBoolean("debug", false)) {
-            getLogger().info("Combat tag refreshed for " + player.getName() + ".");
-        }
+        if (getConfig().getBoolean("debug", false)) getLogger().info("Combat tag refreshed for " + player.getName() + ".");
     }
 
     private Player getPlayerDamager(Entity damager) {
@@ -145,15 +143,14 @@ public final class FunCombat extends JavaPlugin implements Listener, CommandExec
         Player player = event.getPlayer();
         if (!isInCombat(player.getUniqueId())) return;
         String command = normalizeCommand(event.getMessage());
-        if (command.isEmpty() || allowedCommands.contains(command)) return;
+        if (!command.isEmpty() && allowedCommands.contains(command)) return;
         event.setCancelled(true);
         send(player, "commands.blocked");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPearlUse(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND || event.getItem() == null
-                || event.getItem().getType() != Material.ENDER_PEARL) return;
+        if (event.getItem() == null || event.getItem().getType() != Material.ENDER_PEARL) return;
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
         if (!isInCombat(uuid)) return;
@@ -243,8 +240,7 @@ public final class FunCombat extends JavaPlugin implements Listener, CommandExec
         }
         UUID uuid = player.getUniqueId();
         if (isInCombat(uuid)) {
-            player.sendMessage(message("combat.status-active",
-                    Map.of("time", Long.toString(remainingSeconds(uuid)))));
+            player.sendMessage(message("combat.status-active", Map.of("time", Long.toString(remainingSeconds(uuid)))));
         } else {
             send(player, "combat.status-safe");
         }
@@ -255,6 +251,6 @@ public final class FunCombat extends JavaPlugin implements Listener, CommandExec
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1 && sender.hasPermission("funcombat.admin")
                 && "reload".startsWith(args[0].toLowerCase(Locale.ROOT))) return List.of("reload");
-        return List.of();
+        return new ArrayList<>();
     }
 }

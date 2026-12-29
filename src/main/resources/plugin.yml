@@ -8,7 +8,6 @@ commands:
   combat:
     description: View your combat status or reload FunCombat.
     usage: /combat [reload]
-    permission: funcombat.use
 permissions:
   funcombat.use:
     description: Allows viewing your combat status.
