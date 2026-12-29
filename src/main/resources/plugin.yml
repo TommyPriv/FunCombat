@@ -1,7 +1,7 @@
 name: FunCombat
 version: 1.0.0
 main: de.tommyp.funcombat.FunCombat
-api-version: '26.4'
+api-version: '26.4.1'
 authors: [TommyPriv]
 description: Combat tagging, command blocking and combat ender pearl cooldown.
 commands:
